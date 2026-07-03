@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>提醒助手</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+    background: #f5f7fa;
+    color: #222;
+}
+
+h1 {
+    text-align: center;
+    font-size: 42px;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    text-align: center;
+    font-size: 28px;
+    margin-bottom: 20px;
+    color: #666;
+}
+
+#clock {
+    text-align: center;
+    font-size: 30px;
+    font-weight: bold;
+    margin-bottom: 30px;
+    color: #007bff;
+}
+
+.container {
+    max-width: 650px;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+label {
+    display: block;
+    font-size: 24px;
+    margin-top: 18px;
+    margin-bottom: 8px;
+}
+
+input, select, button {
+    width: 100%;
+    padding: 16px;
+    font-size: 22px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+}
+
+button {
+    margin-top: 20px;
+    background: #007bff;
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #0056b3;
+}
+
+h2 {
+    font-size: 30px;
+    margin-top: 35px;
+}
+
+.reminder-item {
+    background: #eef5ff;
+    padding: 18px;
+    margin-bottom: 12px;
+    border-radius: 12px;
+    font-size: 22px;
+}
+
+.delete-btn {
+    margin-top: 12px;
+    background: #dc3545;
+    font-size: 20px;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.8);
+}
+
+.modal-content {
+    background: white;
+    margin: 25% auto;
+    padding: 30px;
+    width: 90%;
+    max-width: 500px;
+    border-radius: 20px;
+    text-align: center;
+}
+
+.modal-content h2 {
+    font-size: 40px;
+    color: red;
+}
+
+.modal-content p {
+    font-size: 28px;
+}
+</style>
+</head>
+<body>
+
+<h1>提醒助手</h1>
+<div class="subtitle">今天要做什麼？</div>
+<div id="clock"></div>
+
+<div class="container">
+    <label>事項</label>
+    <input type="text" id="task" placeholder="請輸入要做的事情">
+
+    <label>日期</label>
+    <input type="date" id="date">
+
+    <label>時間</label>
+    <input type="time" id="time">
+
+    <label>提前提醒</label>
+    <select id="early">
+        <option value="0">準時提醒</option>
+        <option value="5">提前 5 分鐘</option>
+        <option value="10">提前 10 分鐘</option>
+        <option value="15">提前 15 分鐘</option>
+        <option value="30">提前 30 分鐘</option>
+        <option value="60">提前 1 小時</option>
+    </select>
+
+    <button onclick="addReminder()">儲存提醒</button>
+
+    <h2>提醒列表</h2>
+    <div id="reminderList"></div>
+</div>
+
+<div id="alarmModal" class="modal">
+    <div class="modal-content">
+        <h2>⏰ 提醒</h2>
+        <p id="alarmText"></p>
+        <button onclick="closeAlarm()">知道了</button>
+    </div>
+</div>
+
+<script>
+let reminders = JSON.parse(localStorage.getItem('reminders')) || [];
+let alarmSound;
+
+function initAudio() {
+    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+    alarmSound = function () {
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+
+        oscillator.type = 'sine';
+        oscillator.frequency.value = 880;
+
+        oscillator.start();
+
+        gainNode.gain.exponentialRampToValueAtTime(
+            0.00001,
+            audioContext.currentTime + 1
+        );
+    };
+}
+
+document.body.addEventListener('click', () => {
+    if (!alarmSound) initAudio();
+}, { once: true });
+
+function updateClock() {
+    const now = new Date();
+    document.getElementById('clock').innerText = now.toLocaleString();
+}
+
+function addReminder() {
+    const task = document.getElementById('task').value;
+    const date = document.getElementById('date').value;
+    const time = document.getElementById('time').value;
+    const early = parseInt(document.getElementById('early').value);
+
+    if (!task || !date || !time) {
+        alert("請完整填寫所有欄位");
+        return;
+    }
+
+    reminders.push({
+        id: Date.now(),
+        task,
+        date,
+        time,
+        early,
+        triggered: false,
+        earlyTriggered: false
+    });
+
+    saveReminders();
+    renderReminders();
+
+    document.getElementById('task').value = '';
+}
+
+function saveReminders() {
+    localStorage.setItem('reminders', JSON.stringify(reminders));
+}
+
+function renderReminders() {
+    const list = document.getElementById('reminderList');
+    list.innerHTML = '';
+
+    reminders.forEach(reminder => {
+        const div = document.createElement('div');
+        div.className = 'reminder-item';
+
+        div.innerHTML = `
+            <strong>${reminder.task}</strong><br>
+            ${reminder.date} ${reminder.time}<br>
+            提前提醒：${reminder.early} 分鐘
+            <button class="delete-btn" onclick="deleteReminder(${reminder.id})">刪除</button>
+        `;
+
+        list.appendChild(div);
+    });
+}
+
+function deleteReminder(id) {
+    reminders = reminders.filter(r => r.id !== id);
+    saveReminders();
+    renderReminders();
+}
+
+function checkReminders() {
+    const now = new Date();
+
+    reminders.forEach(reminder => {
+        const reminderTime = new Date(`${reminder.date}T${reminder.time}`);
+        const earlyTime = new Date(reminderTime.getTime() - reminder.early * 60000);
+
+        if (!reminder.earlyTriggered && reminder.early > 0 &&
+            now >= earlyTime && now < reminderTime) {
+            showAlarm(`即將開始：${reminder.task}`);
+            reminder.earlyTriggered = true;
+            saveReminders();
+        }
+
+        if (!reminder.triggered && now >= reminderTime) {
+            showAlarm(`現在該做了：${reminder.task}`);
+            reminder.triggered = true;
+            saveReminders();
+        }
+    });
+}
+
+function showAlarm(message) {
+    document.getElementById('alarmText').innerText = message;
+    document.getElementById('alarmModal').style.display = 'block';
+
+    if (alarmSound) {
+        alarmSound();
+        setTimeout(() => alarmSound(), 1200);
+        setTimeout(() => alarmSound(), 2400);
+    }
+}
+
+function closeAlarm() {
+    document.getElementById('alarmModal').style.display = 'none';
+}
+
+setInterval(updateClock, 1000);
+setInterval(checkReminders, 1000);
+
+updateClock();
+renderReminders();
+</script>
+
+</body>
+</html>
