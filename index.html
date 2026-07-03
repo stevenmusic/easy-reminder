@@ -10,38 +10,34 @@
 
 html, body {
     margin: 0;
-    height: 100%;
     font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Heiti TC", Arial, sans-serif;
     background: linear-gradient(180deg, #fdf6ec 0%, #f6efe2 100%);
-    color: #2b2620;
+    color: #241f19;
     -webkit-text-size-adjust: 100%;
-    overflow: hidden;
 }
 
 body {
-    height: 100dvh;
+    min-height: 100dvh;
     display: flex;
     flex-direction: column;
-    padding: 10px 14px;
-    padding-bottom: calc(10px + env(safe-area-inset-bottom));
-    padding-top: calc(10px + env(safe-area-inset-top));
+    padding: 14px 16px;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    padding-top: calc(14px + env(safe-area-inset-top));
 }
 
 .container {
-    max-width: 480px;
+    max-width: 520px;
     width: 100%;
     margin: auto;
     display: flex;
     flex-direction: column;
-    min-height: 0;
-    flex: 1;
-    gap: 8px;
+    gap: 14px;
 }
 
 h1 {
     text-align: center;
-    font-size: 22px;
-    font-weight: 800;
+    font-size: 28px;
+    font-weight: 900;
     margin: 0;
     color: #7a4a1f;
     letter-spacing: 1px;
@@ -49,55 +45,51 @@ h1 {
 
 #clock {
     text-align: center;
-    font-size: 15px;
-    font-weight: 700;
-    color: #b5651d;
-    margin-bottom: 2px;
+    font-size: 19px;
+    font-weight: 800;
+    color: #a3540f;
 }
 
 .today-card {
     background: linear-gradient(180deg, #fff3de, #ffe9c4);
-    border: 2px solid #eec27a;
-    border-radius: 16px;
-    padding: 10px 12px;
+    border: 3px solid #eec27a;
+    border-radius: 20px;
+    padding: 14px 14px;
     box-shadow: 0 3px 10px rgba(180,120,40,0.12);
-    flex: 0 1 auto;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
 }
 
 .today-card h2 {
-    color: #a05a1e;
-    font-size: 16px;
-    margin: 0 0 6px;
+    color: #8a4f13;
+    font-size: 20px;
+    margin: 0 0 10px;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
 }
 
 #todayList {
-    overflow-y: auto;
-    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
 }
 
 .today-empty {
     text-align: center;
-    color: #a08050;
-    font-size: 14px;
-    padding: 6px 0;
+    color: #8a6c3f;
+    font-size: 17px;
+    padding: 10px 0;
+    font-weight: 700;
 }
 
 .today-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 10px;
     background: #fffdf9;
-    border-radius: 10px;
-    padding: 7px 10px;
-    margin-bottom: 6px;
-    font-size: 15px;
-    border: 1px solid #f2ddb0;
+    border-radius: 16px;
+    padding: 12px 14px;
+    border: 2px solid #f2ddb0;
 }
 
 .today-item.overdue {
@@ -105,16 +97,19 @@ h1 {
     background: #fff2ef;
 }
 
+.today-item .info { min-width: 0; }
+
 .today-item .info strong {
-    font-size: 16px;
-    color: #4a3a24;
+    font-size: 20px;
+    color: #362a18;
     display: block;
+    word-break: break-word;
 }
 
 .today-item .info span {
-    font-size: 12px;
+    font-size: 16px;
     color: #a05a1e;
-    font-weight: 700;
+    font-weight: 800;
 }
 
 .today-item.overdue .info span {
@@ -122,144 +117,140 @@ h1 {
 }
 
 .today-check {
-    width: 30px;
-    height: 30px;
-    min-width: 30px;
+    width: 56px;
+    height: 56px;
+    min-width: 56px;
     border-radius: 50%;
-    border: 2px solid #d6822a;
+    border: 3px solid #4caf50;
     background: white;
-    font-size: 15px;
-    color: #d6822a;
+    font-size: 26px;
+    color: #4caf50;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 0;
+    font-weight: 900;
 }
 
-.today-check:active { background: #d6822a; color: white; }
+.today-check:active { background: #4caf50; color: white; }
 
 .card {
     background: #fffdf9;
-    padding: 10px 12px;
-    border-radius: 16px;
+    padding: 16px 14px;
+    border-radius: 20px;
     box-shadow: 0 3px 10px rgba(120,90,50,0.08);
-    border: 1px solid #f2e6d0;
-    flex: 0 0 auto;
+    border: 2px solid #f2e6d0;
 }
 
 .form-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 6px;
+    gap: 12px;
 }
 
 .form-row2 {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 6px;
+    gap: 10px;
 }
 
 label {
     display: block;
-    font-size: 13px;
-    font-weight: 700;
-    color: #5c4a2f;
-    margin-bottom: 3px;
+    font-size: 16px;
+    font-weight: 800;
+    color: #4a3a24;
+    margin-bottom: 5px;
 }
 
 .field { margin: 0; }
 
 input, select, button {
     width: 100%;
-    padding: 9px 10px;
-    font-size: 16px;
-    border-radius: 10px;
-    border: 2px solid #e6d7bd;
+    padding: 14px 12px;
+    font-size: 19px;
+    border-radius: 12px;
+    border: 2px solid #d8c69f;
     background: #fffdfa;
-    color: #2b2620;
+    color: #241f19;
     -webkit-appearance: none;
     appearance: none;
+    min-height: 52px;
 }
 
 select {
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23b5651d'><path d='M7 10l5 5 5-5z'/></svg>");
     background-repeat: no-repeat;
-    background-position: right 10px center;
-    background-size: 18px;
-    padding-right: 32px;
+    background-position: right 12px center;
+    background-size: 22px;
+    padding-right: 38px;
 }
 
 input:focus, select:focus {
-    outline: none;
+    outline: 3px solid #d68a3c;
+    outline-offset: 1px;
     border-color: #d68a3c;
     background: white;
 }
 
-button { border: none; cursor: pointer; font-weight: 700; }
+button { border: none; cursor: pointer; font-weight: 800; }
 
 .primary-btn {
     background: linear-gradient(180deg, #e8a24a, #d6822a);
     color: white;
-    margin-top: 8px;
-    padding: 12px;
-    font-size: 17px;
-    border-radius: 12px;
-    box-shadow: 0 3px 8px rgba(214,130,42,0.3);
+    margin-top: 6px;
+    padding: 16px;
+    font-size: 20px;
+    border-radius: 14px;
+    box-shadow: 0 3px 8px rgba(214,130,42,0.35);
+    min-height: 58px;
 }
 
 .primary-btn:active { background: #b56b1f; }
 
-.list-card {
-    flex: 1 1 auto;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-}
-
 .list-card h2 {
-    font-size: 15px;
-    font-weight: 800;
+    font-size: 19px;
+    font-weight: 900;
     color: #7a4a1f;
-    margin: 0 0 6px;
+    margin: 0 0 10px;
 }
 
 #reminderList {
-    overflow-y: auto;
-    min-height: 0;
-    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
 }
 
 .empty-state {
     text-align: center;
-    color: #a8977c;
-    font-size: 13px;
+    color: #8a7a5c;
+    font-size: 16px;
     padding: 10px 0;
+    font-weight: 700;
 }
 
 .reminder-item {
     background: #fff7ea;
-    border: 1px solid #f2e0bd;
-    padding: 8px 10px;
-    border-radius: 12px;
-    margin-bottom: 6px;
-    font-size: 13px;
-    line-height: 1.35;
+    border: 2px solid #f2e0bd;
+    padding: 12px 14px;
+    border-radius: 16px;
+    font-size: 15px;
+    line-height: 1.4;
 }
 
 .reminder-item strong {
-    font-size: 15px;
-    color: #4a3a24;
+    font-size: 19px;
+    color: #362a18;
     display: block;
+    word-break: break-word;
 }
 
-.meta { color: #7a6a50; font-size: 12px; }
+.meta { color: #5c4a2f; font-size: 15px; font-weight: 700; display: block; margin-top: 2px; }
 
-.completed { opacity: 0.5; text-decoration: line-through; }
+.completed { opacity: 0.55; text-decoration: line-through; }
 
-.row { display: flex; gap: 6px; margin-top: 6px; }
+.row { display: flex; gap: 8px; margin-top: 10px; }
 
-.small-btn { flex: 1; padding: 7px; font-size: 12px; border-radius: 8px; }
+.small-btn { flex: 1; padding: 12px; font-size: 16px; border-radius: 10px; min-height: 48px; }
 
 .done-btn { background: #4caf50; color: white; }
 .snooze-btn { background: #f0a030; color: white; }
@@ -270,24 +261,28 @@ button { border: none; cursor: pointer; font-weight: 700; }
     position: fixed;
     z-index: 999;
     inset: 0;
-    background: rgba(40,30,20,0.75);
+    background: rgba(40,30,20,0.78);
     align-items: center;
     justify-content: center;
+    padding: 20px;
 }
 
 .modal-content {
     background: #fffdf9;
-    width: 88%;
-    max-width: 360px;
-    padding: 28px 22px;
-    border-radius: 24px;
+    width: 100%;
+    max-width: 380px;
+    padding: 30px 24px;
+    border-radius: 26px;
     text-align: center;
     border: 3px solid #eec27a;
     box-shadow: 0 10px 30px rgba(0,0,0,0.25);
 }
 
-.modal-content h2 { font-size: 28px; color: #c04a2c; margin: 0 0 14px; }
-.modal-content p { font-size: 20px; color: #3a2f20; margin: 0 0 6px; line-height: 1.5; }
+.modal-content h2 { font-size: 30px; color: #c04a2c; margin: 0 0 16px; }
+.modal-content p { font-size: 22px; color: #2b2318; margin: 0 0 8px; line-height: 1.5; font-weight: 700; }
+
+.modal .row { margin-top: 20px; }
+.modal .small-btn { font-size: 19px; padding: 16px; min-height: 56px; border-radius: 14px; }
 
 /* Encouragement toast */
 .toast {
@@ -298,15 +293,16 @@ button { border: none; cursor: pointer; font-weight: 700; }
     background: rgba(40,30,20,0.4);
     align-items: center;
     justify-content: center;
+    padding: 20px;
 }
 
 .toast-box {
     background: #fffdf9;
     border: 3px solid #7fc47f;
-    border-radius: 26px;
-    padding: 30px 26px;
+    border-radius: 28px;
+    padding: 34px 26px;
     text-align: center;
-    width: 80%;
+    width: 100%;
     max-width: 320px;
     box-shadow: 0 10px 30px rgba(0,0,0,0.25);
     animation: pop 0.25s ease;
@@ -317,8 +313,11 @@ button { border: none; cursor: pointer; font-weight: 700; }
     to { transform: scale(1); opacity: 1; }
 }
 
-.toast-emoji { font-size: 48px; margin-bottom: 8px; }
-.toast-text { font-size: 24px; font-weight: 800; color: #3a8a3a; }
+.toast-emoji { font-size: 54px; margin-bottom: 10px; }
+.toast-text { font-size: 26px; font-weight: 900; color: #3a8a3a; }
+
+/* Delete confirm */
+.confirm-actions { display: flex; gap: 10px; margin-top: 22px; }
 </style>
 </head>
 <body>
@@ -370,7 +369,7 @@ button { border: none; cursor: pointer; font-weight: 700; }
                 </div>
             </div>
         </div>
-        <button class="primary-btn" onclick="addReminder()">儲存提醒</button>
+        <button class="primary-btn" onclick="addReminder()">➕ 儲存提醒</button>
     </div>
 
     <div class="card list-card">
@@ -384,8 +383,19 @@ button { border: none; cursor: pointer; font-weight: 700; }
         <h2>⏰ 提醒</h2>
         <p id="alarmText"></p>
         <div class="row">
-            <button class="small-btn done-btn" onclick="completeFromAlarm()">完成</button>
-            <button class="small-btn snooze-btn" onclick="snoozeReminder()">稍後 5 分鐘</button>
+            <button class="small-btn done-btn" onclick="completeFromAlarm()">✓ 完成</button>
+            <button class="small-btn snooze-btn" onclick="snoozeReminder()">稍後5分鐘</button>
+        </div>
+    </div>
+</div>
+
+<div id="deleteModal" class="modal">
+    <div class="modal-content">
+        <h2>🗑️ 刪除提醒</h2>
+        <p id="deleteText">確定要刪除這個提醒嗎？</p>
+        <div class="confirm-actions">
+            <button class="small-btn" style="background:#ccc;color:#333;" onclick="cancelDelete()">取消</button>
+            <button class="small-btn delete-btn" onclick="confirmDelete()">確定刪除</button>
         </div>
     </div>
 </div>
@@ -400,6 +410,7 @@ button { border: none; cursor: pointer; font-weight: 700; }
 <script>
 let reminders = JSON.parse(localStorage.getItem("reminders")) || [];
 let currentAlarmId = null;
+let pendingDeleteId = null;
 let audioContext;
 
 const encouragements = [
@@ -504,7 +515,20 @@ function addReminder() {
 }
 
 function deleteReminder(id) {
-    reminders = reminders.filter(r => r.id !== id);
+    pendingDeleteId = id;
+    document.getElementById("deleteModal").style.display = "flex";
+}
+
+function cancelDelete() {
+    pendingDeleteId = null;
+    document.getElementById("deleteModal").style.display = "none";
+}
+
+function confirmDelete() {
+    if (pendingDeleteId === null) return;
+    reminders = reminders.filter(r => r.id !== pendingDeleteId);
+    pendingDeleteId = null;
+    document.getElementById("deleteModal").style.display = "none";
     saveReminders();
     renderReminders();
     renderToday();
@@ -581,8 +605,8 @@ function renderReminders() {
             <strong>${reminder.task}</strong>
             <span class="meta">${reminder.date} ${reminder.time}・提前${reminder.early}分・${repeatLabel[reminder.repeat]}</span>
             <div class="row">
-                <button class="small-btn done-btn" onclick="completeReminder(${reminder.id})">完成</button>
-                <button class="small-btn delete-btn" onclick="deleteReminder(${reminder.id})">刪除</button>
+                <button class="small-btn done-btn" onclick="completeReminder(${reminder.id})">✓ 完成</button>
+                <button class="small-btn delete-btn" onclick="deleteReminder(${reminder.id})">🗑️ 刪除</button>
             </div>
         `;
 
@@ -598,6 +622,8 @@ function showAlarm(message, reminderId) {
     playAlarm();
     setTimeout(playAlarm, 1200);
     setTimeout(playAlarm, 2400);
+
+    if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 200]);
 
     if ("Notification" in window && Notification.permission === "granted") {
         new Notification("提醒助手", { body: message });
