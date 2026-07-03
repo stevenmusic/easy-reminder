@@ -1,211 +1,487 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
 <title>提醒助手</title>
 
 <style>
-* {
-    box-sizing: border-box;
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+    margin: 0;
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Heiti TC", Arial, sans-serif;
+    background: linear-gradient(180deg, #fdf6ec 0%, #f6efe2 100%);
+    color: #2b2620;
+    -webkit-text-size-adjust: 100%;
+    overflow: hidden;
 }
 
 body {
-    font-family: Arial, sans-serif;
-    margin: 0;
-    padding: 20px;
-    background: #f5f7fa;
-    color: #222;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 14px;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+    padding-top: calc(10px + env(safe-area-inset-top));
+}
+
+.container {
+    max-width: 480px;
+    width: 100%;
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1;
+    gap: 8px;
 }
 
 h1 {
     text-align: center;
-    font-size: 42px;
-    margin-bottom: 8px;
-}
-
-.subtitle {
-    text-align: center;
-    font-size: 28px;
-    margin-bottom: 20px;
-    color: #666;
+    font-size: 22px;
+    font-weight: 800;
+    margin: 0;
+    color: #7a4a1f;
+    letter-spacing: 1px;
 }
 
 #clock {
     text-align: center;
-    font-size: 30px;
-    font-weight: bold;
-    margin-bottom: 30px;
-    color: #007bff;
+    font-size: 15px;
+    font-weight: 700;
+    color: #b5651d;
+    margin-bottom: 2px;
 }
 
-.container {
-    max-width: 650px;
-    margin: auto;
-    background: white;
-    padding: 25px;
+.today-card {
+    background: linear-gradient(180deg, #fff3de, #ffe9c4);
+    border: 2px solid #eec27a;
     border-radius: 16px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    padding: 10px 12px;
+    box-shadow: 0 3px 10px rgba(180,120,40,0.12);
+    flex: 0 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.today-card h2 {
+    color: #a05a1e;
+    font-size: 16px;
+    margin: 0 0 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+#todayList {
+    overflow-y: auto;
+    min-height: 0;
+}
+
+.today-empty {
+    text-align: center;
+    color: #a08050;
+    font-size: 14px;
+    padding: 6px 0;
+}
+
+.today-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #fffdf9;
+    border-radius: 10px;
+    padding: 7px 10px;
+    margin-bottom: 6px;
+    font-size: 15px;
+    border: 1px solid #f2ddb0;
+}
+
+.today-item.overdue {
+    border-color: #e79a8a;
+    background: #fff2ef;
+}
+
+.today-item .info strong {
+    font-size: 16px;
+    color: #4a3a24;
+    display: block;
+}
+
+.today-item .info span {
+    font-size: 12px;
+    color: #a05a1e;
+    font-weight: 700;
+}
+
+.today-item.overdue .info span {
+    color: #c0402c;
+}
+
+.today-check {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    border-radius: 50%;
+    border: 2px solid #d6822a;
+    background: white;
+    font-size: 15px;
+    color: #d6822a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+.today-check:active { background: #d6822a; color: white; }
+
+.card {
+    background: #fffdf9;
+    padding: 10px 12px;
+    border-radius: 16px;
+    box-shadow: 0 3px 10px rgba(120,90,50,0.08);
+    border: 1px solid #f2e6d0;
+    flex: 0 0 auto;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
+}
+
+.form-row2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
 }
 
 label {
     display: block;
-    font-size: 24px;
-    margin-top: 18px;
-    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #5c4a2f;
+    margin-bottom: 3px;
 }
+
+.field { margin: 0; }
 
 input, select, button {
     width: 100%;
-    padding: 16px;
-    font-size: 22px;
+    padding: 9px 10px;
+    font-size: 16px;
     border-radius: 10px;
-    border: 1px solid #ccc;
+    border: 2px solid #e6d7bd;
+    background: #fffdfa;
+    color: #2b2620;
+    -webkit-appearance: none;
+    appearance: none;
 }
 
-button {
-    margin-top: 20px;
-    background: #007bff;
+select {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23b5651d'><path d='M7 10l5 5 5-5z'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 18px;
+    padding-right: 32px;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: #d68a3c;
+    background: white;
+}
+
+button { border: none; cursor: pointer; font-weight: 700; }
+
+.primary-btn {
+    background: linear-gradient(180deg, #e8a24a, #d6822a);
     color: white;
-    border: none;
-    cursor: pointer;
-    font-weight: bold;
+    margin-top: 8px;
+    padding: 12px;
+    font-size: 17px;
+    border-radius: 12px;
+    box-shadow: 0 3px 8px rgba(214,130,42,0.3);
 }
 
-button:hover {
-    background: #0056b3;
+.primary-btn:active { background: #b56b1f; }
+
+.list-card {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
 }
 
-h2 {
-    font-size: 30px;
-    margin-top: 35px;
+.list-card h2 {
+    font-size: 15px;
+    font-weight: 800;
+    color: #7a4a1f;
+    margin: 0 0 6px;
+}
+
+#reminderList {
+    overflow-y: auto;
+    min-height: 0;
+    flex: 1;
+}
+
+.empty-state {
+    text-align: center;
+    color: #a8977c;
+    font-size: 13px;
+    padding: 10px 0;
 }
 
 .reminder-item {
-    background: #eef5ff;
-    padding: 18px;
-    margin-bottom: 12px;
+    background: #fff7ea;
+    border: 1px solid #f2e0bd;
+    padding: 8px 10px;
     border-radius: 12px;
-    font-size: 22px;
+    margin-bottom: 6px;
+    font-size: 13px;
+    line-height: 1.35;
 }
 
-.delete-btn {
-    margin-top: 12px;
-    background: #dc3545;
-    font-size: 20px;
+.reminder-item strong {
+    font-size: 15px;
+    color: #4a3a24;
+    display: block;
 }
+
+.meta { color: #7a6a50; font-size: 12px; }
+
+.completed { opacity: 0.5; text-decoration: line-through; }
+
+.row { display: flex; gap: 6px; margin-top: 6px; }
+
+.small-btn { flex: 1; padding: 7px; font-size: 12px; border-radius: 8px; }
+
+.done-btn { background: #4caf50; color: white; }
+.snooze-btn { background: #f0a030; color: white; }
+.delete-btn { background: #e05555; color: white; }
 
 .modal {
     display: none;
     position: fixed;
     z-index: 999;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0,0,0,0.8);
+    inset: 0;
+    background: rgba(40,30,20,0.75);
+    align-items: center;
+    justify-content: center;
 }
 
 .modal-content {
-    background: white;
-    margin: 25% auto;
-    padding: 30px;
-    width: 90%;
-    max-width: 500px;
-    border-radius: 20px;
+    background: #fffdf9;
+    width: 88%;
+    max-width: 360px;
+    padding: 28px 22px;
+    border-radius: 24px;
     text-align: center;
+    border: 3px solid #eec27a;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
 }
 
-.modal-content h2 {
-    font-size: 40px;
-    color: red;
+.modal-content h2 { font-size: 28px; color: #c04a2c; margin: 0 0 14px; }
+.modal-content p { font-size: 20px; color: #3a2f20; margin: 0 0 6px; line-height: 1.5; }
+
+/* Encouragement toast */
+.toast {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    inset: 0;
+    background: rgba(40,30,20,0.4);
+    align-items: center;
+    justify-content: center;
 }
 
-.modal-content p {
-    font-size: 28px;
+.toast-box {
+    background: #fffdf9;
+    border: 3px solid #7fc47f;
+    border-radius: 26px;
+    padding: 30px 26px;
+    text-align: center;
+    width: 80%;
+    max-width: 320px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    animation: pop 0.25s ease;
 }
+
+@keyframes pop {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.toast-emoji { font-size: 48px; margin-bottom: 8px; }
+.toast-text { font-size: 24px; font-weight: 800; color: #3a8a3a; }
 </style>
 </head>
 <body>
 
-<h1>提醒助手</h1>
-<div class="subtitle">今天要做什麼？</div>
-<div id="clock"></div>
-
 <div class="container">
-    <label>事項</label>
-    <input type="text" id="task" placeholder="請輸入要做的事情">
+    <h1>提醒助手</h1>
+    <div id="clock"></div>
 
-    <label>日期</label>
-    <input type="date" id="date">
+    <div class="today-card">
+        <h2>📅 今日提醒</h2>
+        <div id="todayList"></div>
+    </div>
 
-    <label>時間</label>
-    <input type="time" id="time">
+    <div class="card">
+        <div class="form-grid">
+            <div class="field">
+                <label>事項</label>
+                <input id="task" type="text" placeholder="請輸入要做的事情">
+            </div>
+            <div class="form-row2">
+                <div class="field">
+                    <label>日期</label>
+                    <input id="date" type="date">
+                </div>
+                <div class="field">
+                    <label>時間</label>
+                    <input id="time" type="time">
+                </div>
+            </div>
+            <div class="form-row2">
+                <div class="field">
+                    <label>提前提醒</label>
+                    <select id="early">
+                        <option value="0">準時</option>
+                        <option value="5">早5分</option>
+                        <option value="10">早10分</option>
+                        <option value="15">早15分</option>
+                        <option value="30">早30分</option>
+                        <option value="60">早1小時</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>重複</label>
+                    <select id="repeat">
+                        <option value="none">不重複</option>
+                        <option value="daily">每天</option>
+                        <option value="weekly">每週</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <button class="primary-btn" onclick="addReminder()">儲存提醒</button>
+    </div>
 
-    <label>提前提醒</label>
-    <select id="early">
-        <option value="0">準時提醒</option>
-        <option value="5">提前 5 分鐘</option>
-        <option value="10">提前 10 分鐘</option>
-        <option value="15">提前 15 分鐘</option>
-        <option value="30">提前 30 分鐘</option>
-        <option value="60">提前 1 小時</option>
-    </select>
-
-    <button onclick="addReminder()">儲存提醒</button>
-
-    <h2>提醒列表</h2>
-    <div id="reminderList"></div>
+    <div class="card list-card">
+        <h2>提醒列表</h2>
+        <div id="reminderList"></div>
+    </div>
 </div>
 
 <div id="alarmModal" class="modal">
     <div class="modal-content">
         <h2>⏰ 提醒</h2>
         <p id="alarmText"></p>
-        <button onclick="closeAlarm()">知道了</button>
+        <div class="row">
+            <button class="small-btn done-btn" onclick="completeFromAlarm()">完成</button>
+            <button class="small-btn snooze-btn" onclick="snoozeReminder()">稍後 5 分鐘</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast">
+    <div class="toast-box">
+        <div class="toast-emoji" id="toastEmoji">🎉</div>
+        <div class="toast-text" id="toastText">做得好！</div>
     </div>
 </div>
 
 <script>
-let reminders = JSON.parse(localStorage.getItem('reminders')) || [];
-let alarmSound;
+let reminders = JSON.parse(localStorage.getItem("reminders")) || [];
+let currentAlarmId = null;
+let audioContext;
+
+const encouragements = [
+    { emoji: "🎉", text: "做得好！" },
+    { emoji: "👏", text: "太棒了！" },
+    { emoji: "🌟", text: "很棒喔！" },
+    { emoji: "💪", text: "繼續加油！" },
+    { emoji: "😊", text: "完成了，真好！" },
+    { emoji: "❤️", text: "您做到了！" }
+];
 
 function initAudio() {
-    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-
-    alarmSound = function () {
-        const oscillator = audioContext.createOscillator();
-        const gainNode = audioContext.createGain();
-
-        oscillator.connect(gainNode);
-        gainNode.connect(audioContext.destination);
-
-        oscillator.type = 'sine';
-        oscillator.frequency.value = 880;
-
-        oscillator.start();
-
-        gainNode.gain.exponentialRampToValueAtTime(
-            0.00001,
-            audioContext.currentTime + 1
-        );
-    };
+    audioContext = new (window.AudioContext || window.webkitAudioContext)();
 }
 
-document.body.addEventListener('click', () => {
-    if (!alarmSound) initAudio();
+document.body.addEventListener("click", () => {
+    if (!audioContext) initAudio();
 }, { once: true });
 
+function playAlarm() {
+    if (!audioContext) return;
+    const oscillator = audioContext.createOscillator();
+    const gainNode = audioContext.createGain();
+    oscillator.connect(gainNode);
+    gainNode.connect(audioContext.destination);
+    oscillator.frequency.value = 880;
+    oscillator.start();
+    gainNode.gain.exponentialRampToValueAtTime(0.00001, audioContext.currentTime + 1);
+    oscillator.stop(audioContext.currentTime + 1);
+}
+
+function playCheer() {
+    if (!audioContext) return;
+    [660, 880, 1046].forEach((freq, i) => {
+        setTimeout(() => {
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            osc.connect(gain);
+            gain.connect(audioContext.destination);
+            osc.frequency.value = freq;
+            osc.start();
+            gain.gain.exponentialRampToValueAtTime(0.00001, audioContext.currentTime + 0.35);
+            osc.stop(audioContext.currentTime + 0.35);
+        }, i * 120);
+    });
+}
+
+function showEncouragement() {
+    const pick = encouragements[Math.floor(Math.random() * encouragements.length)];
+    document.getElementById("toastEmoji").innerText = pick.emoji;
+    document.getElementById("toastText").innerText = pick.text;
+    document.getElementById("toast").style.display = "flex";
+
+    playCheer();
+    if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
+
+    setTimeout(() => {
+        document.getElementById("toast").style.display = "none";
+    }, 1400);
+}
+
+function requestNotification() {
+    if ("Notification" in window) {
+        Notification.requestPermission();
+    }
+}
+requestNotification();
+
+function saveReminders() {
+    localStorage.setItem("reminders", JSON.stringify(reminders));
+}
+
 function updateClock() {
-    const now = new Date();
-    document.getElementById('clock').innerText = now.toLocaleString();
+    document.getElementById("clock").innerText = new Date().toLocaleString("zh-TW");
 }
 
 function addReminder() {
-    const task = document.getElementById('task').value;
-    const date = document.getElementById('date').value;
-    const time = document.getElementById('time').value;
-    const early = parseInt(document.getElementById('early').value);
+    const task = document.getElementById("task").value.trim();
+    const date = document.getElementById("date").value;
+    const time = document.getElementById("time").value;
+    const early = parseInt(document.getElementById("early").value);
+    const repeat = document.getElementById("repeat").value;
 
     if (!task || !date || !time) {
         alert("請完整填寫所有欄位");
@@ -214,92 +490,206 @@ function addReminder() {
 
     reminders.push({
         id: Date.now(),
-        task,
-        date,
-        time,
-        early,
+        task, date, time, early, repeat,
+        completed: false,
         triggered: false,
         earlyTriggered: false
     });
 
     saveReminders();
     renderReminders();
+    renderToday();
 
-    document.getElementById('task').value = '';
-}
-
-function saveReminders() {
-    localStorage.setItem('reminders', JSON.stringify(reminders));
-}
-
-function renderReminders() {
-    const list = document.getElementById('reminderList');
-    list.innerHTML = '';
-
-    reminders.forEach(reminder => {
-        const div = document.createElement('div');
-        div.className = 'reminder-item';
-
-        div.innerHTML = `
-            <strong>${reminder.task}</strong><br>
-            ${reminder.date} ${reminder.time}<br>
-            提前提醒：${reminder.early} 分鐘
-            <button class="delete-btn" onclick="deleteReminder(${reminder.id})">刪除</button>
-        `;
-
-        list.appendChild(div);
-    });
+    document.getElementById("task").value = "";
 }
 
 function deleteReminder(id) {
     reminders = reminders.filter(r => r.id !== id);
     saveReminders();
     renderReminders();
+    renderToday();
+}
+
+function completeReminder(id) {
+    reminders = reminders.map(r => {
+        if (r.id === id) r.completed = true;
+        return r;
+    });
+    saveReminders();
+    renderReminders();
+    renderToday();
+    showEncouragement();
+}
+
+function renderToday() {
+    const container = document.getElementById("todayList");
+    if (!container) return;
+
+    const now = new Date();
+    const todayStr = now.toISOString().split("T")[0];
+
+    const todays = reminders
+        .filter(r => !r.completed && r.date === todayStr)
+        .sort((a, b) => a.time.localeCompare(b.time));
+
+    if (todays.length === 0) {
+        container.innerHTML = `<div class="today-empty">今天沒有待完成的提醒 🎉</div>`;
+        return;
+    }
+
+    container.innerHTML = "";
+    todays.forEach(r => {
+        const reminderTime = new Date(`${r.date}T${r.time}`);
+        const overdue = now >= reminderTime;
+
+        const item = document.createElement("div");
+        item.className = "today-item" + (overdue ? " overdue" : "");
+        item.innerHTML = `
+            <div class="info">
+                <strong>${r.task}</strong>
+                <span>${r.time}${overdue ? "（已到時間）" : ""}</span>
+            </div>
+            <button class="today-check" onclick="completeReminder(${r.id})">✓</button>
+        `;
+        container.appendChild(item);
+    });
+}
+
+function renderReminders() {
+    reminders.sort((a, b) => {
+        const aTime = new Date(`${a.date}T${a.time}`);
+        const bTime = new Date(`${b.date}T${b.time}`);
+        return aTime - bTime;
+    });
+
+    const list = document.getElementById("reminderList");
+    list.innerHTML = "";
+
+    if (reminders.length === 0) {
+        list.innerHTML = `<div class="empty-state">目前沒有提醒事項</div>`;
+        return;
+    }
+
+    const repeatLabel = { none: "不重複", daily: "每天", weekly: "每週" };
+
+    reminders.forEach(reminder => {
+        const div = document.createElement("div");
+        div.className = "reminder-item";
+        if (reminder.completed) div.classList.add("completed");
+
+        div.innerHTML = `
+            <strong>${reminder.task}</strong>
+            <span class="meta">${reminder.date} ${reminder.time}・提前${reminder.early}分・${repeatLabel[reminder.repeat]}</span>
+            <div class="row">
+                <button class="small-btn done-btn" onclick="completeReminder(${reminder.id})">完成</button>
+                <button class="small-btn delete-btn" onclick="deleteReminder(${reminder.id})">刪除</button>
+            </div>
+        `;
+
+        list.appendChild(div);
+    });
+}
+
+function showAlarm(message, reminderId) {
+    currentAlarmId = reminderId;
+    document.getElementById("alarmText").innerText = message;
+    document.getElementById("alarmModal").style.display = "flex";
+
+    playAlarm();
+    setTimeout(playAlarm, 1200);
+    setTimeout(playAlarm, 2400);
+
+    if ("Notification" in window && Notification.permission === "granted") {
+        new Notification("提醒助手", { body: message });
+    }
+}
+
+function closeAlarm() {
+    document.getElementById("alarmModal").style.display = "none";
+}
+
+function completeFromAlarm() {
+    if (!currentAlarmId) return;
+
+    reminders = reminders.map(r => {
+        if (r.id === currentAlarmId) {
+            if (r.repeat === "none") {
+                r.completed = true;
+            } else if (r.repeat === "daily") {
+                let nextDate = new Date(`${r.date}T${r.time}`);
+                nextDate.setDate(nextDate.getDate() + 1);
+                r.date = nextDate.toISOString().split("T")[0];
+                r.triggered = false;
+                r.earlyTriggered = false;
+            } else if (r.repeat === "weekly") {
+                let nextDate = new Date(`${r.date}T${r.time}`);
+                nextDate.setDate(nextDate.getDate() + 7);
+                r.date = nextDate.toISOString().split("T")[0];
+                r.triggered = false;
+                r.earlyTriggered = false;
+            }
+        }
+        return r;
+    });
+
+    closeAlarm();
+    saveReminders();
+    renderReminders();
+    renderToday();
+    showEncouragement();
+}
+
+function snoozeReminder() {
+    if (!currentAlarmId) return;
+
+    reminders = reminders.map(r => {
+        if (r.id === currentAlarmId) {
+            let newTime = new Date();
+            newTime.setMinutes(newTime.getMinutes() + 5);
+            r.date = newTime.toISOString().split("T")[0];
+            r.time = newTime.toTimeString().slice(0,5);
+            r.triggered = false;
+            r.earlyTriggered = true;
+        }
+        return r;
+    });
+
+    closeAlarm();
+    saveReminders();
+    renderReminders();
+    renderToday();
 }
 
 function checkReminders() {
     const now = new Date();
 
     reminders.forEach(reminder => {
+        if (reminder.completed) return;
+
         const reminderTime = new Date(`${reminder.date}T${reminder.time}`);
         const earlyTime = new Date(reminderTime.getTime() - reminder.early * 60000);
 
-        if (!reminder.earlyTriggered && reminder.early > 0 &&
-            now >= earlyTime && now < reminderTime) {
-            showAlarm(`即將開始：${reminder.task}`);
+        if (reminder.early > 0 && !reminder.earlyTriggered && now >= earlyTime && now < reminderTime) {
+            showAlarm(`即將開始：${reminder.task}`, reminder.id);
             reminder.earlyTriggered = true;
             saveReminders();
         }
 
         if (!reminder.triggered && now >= reminderTime) {
-            showAlarm(`現在該做了：${reminder.task}`);
+            showAlarm(`現在該做了：${reminder.task}`, reminder.id);
             reminder.triggered = true;
             saveReminders();
         }
     });
 }
 
-function showAlarm(message) {
-    document.getElementById('alarmText').innerText = message;
-    document.getElementById('alarmModal').style.display = 'block';
-
-    if (alarmSound) {
-        alarmSound();
-        setTimeout(() => alarmSound(), 1200);
-        setTimeout(() => alarmSound(), 2400);
-    }
-}
-
-function closeAlarm() {
-    document.getElementById('alarmModal').style.display = 'none';
-}
-
 setInterval(updateClock, 1000);
 setInterval(checkReminders, 1000);
+setInterval(renderToday, 1000);
 
 updateClock();
 renderReminders();
+renderToday();
 </script>
-
 </body>
 </html>
